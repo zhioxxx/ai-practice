@@ -1,0 +1,18 @@
+{
+  "id": "do-chi-phi-khi-doi-loi-giao-viec",
+  "date": "2026-12-01",
+  "order": 2,
+  "topic": "Đánh giá AI",
+  "title": "Đổi lời giao việc cho AI tốn thêm bao nhiêu lượt?",
+  "summary": "So sánh hai cách giao cùng một việc bằng thời gian chạy, số lượt xử lý và kết quả kiểm thử.",
+  "situation": "Nhóm muốn thêm bối cảnh vào mẫu giao việc cho trợ lý lập trình. Cả hai mẫu đều cho ra bản sửa chạy được, nhưng nhóm còn cần biết mẫu nào thường kéo dài phiên làm việc.",
+  "steps": [
+    "Chọn một lỗi có ca kiểm thử tái hiện được. Viết hai yêu cầu giống nhau, chỉ thêm một câu mô tả mục đích sử dụng vào bản thứ hai.",
+    "Chạy mỗi mẫu vài lần từ cùng phiên bản mã, trong phiên mới, với cùng mô hình, công cụ và giới hạn thời gian. Ghi số lượt, thời gian và kết quả kiểm thử của từng lần, kể cả lần hết giờ.",
+    "So sánh các lần chạy đạt kiểm thử và đếm riêng số lần thất bại. Nếu chênh lệch nhỏ hơn dao động giữa các lần dùng cùng mẫu, hãy thu thêm dữ liệu trước khi đổi mẫu chung."
+  ],
+  "evidence": "Thảo luận trên Hacker News dẫn tới một thử nghiệm sơ bộ với Claude Code. Nhóm tác giả báo cáo rằng ở bài sửa lỗi nanoGPT, cả 81 phiên đều tìm được cách sửa, trong khi số lượt xử lý tăng ở điều kiện có thêm bối cảnh. Kết quả này thuộc bài thử và mô hình mà nhóm đã đo.",
+  "sourceUrl": "https://news.ycombinator.com/item?id=50676390",
+  "sourceDate": "2026-11-28",
+  "verifiedAt": "2026-12-01T22:08:00+07:00"
+}

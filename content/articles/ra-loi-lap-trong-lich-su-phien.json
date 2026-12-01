@@ -1,0 +1,18 @@
+{
+  "id": "ra-loi-lap-trong-lich-su-phien",
+  "date": "2026-12-01",
+  "order": 1,
+  "topic": "Phát triển phần mềm",
+  "title": "Tìm lỗi mà trợ lý lập trình cứ mắc lại",
+  "summary": "Dùng lịch sử những lần phải sửa hướng cho trợ lý để viết một chỉ dẫn có thể thử ngay ở phiên kế tiếp.",
+  "situation": "Khi bàn giao một tính năng, bản diff cho thấy mã cuối cùng. Những lần bạn phải nhắc trợ lý chọn đúng bộ kiểm thử lại nằm rải rác trong hội thoại.",
+  "steps": [
+    "Chọn ba phiên gần nhất của cùng dự án. Yêu cầu trợ lý liệt kê mỗi lần bạn phải sửa hướng, kèm câu nhắc của bạn và hành động ngay trước đó.",
+    "Đọc lại từng đoạn trích. Nếu một sai sót xuất hiện nhiều lần, viết một chỉ dẫn cụ thể cho dự án, chẳng hạn nêu tên bộ kiểm thử cần chạy khi sửa phần thanh toán.",
+    "Mở phiên mới với một việc tương tự. Kiểm tra xem trợ lý có tự chọn đúng bộ kiểm thử trước khi bạn phải nhắc hay không."
+  ],
+  "evidence": "Trong thảo luận về SessionGraph, jeffreygoesto kể đã cho trợ lý đọc các lần thử thất bại rồi bổ sung chỉ dẫn cho những lỗi hay lặp. Bình luận mô tả việc người dùng đã làm, chưa đo mức giảm lỗi sau đó.",
+  "sourceUrl": "https://news.ycombinator.com/item?id=50672011",
+  "sourceDate": "2026-11-28",
+  "verifiedAt": "2026-12-01T22:08:00+07:00"
+}
