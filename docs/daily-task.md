@@ -2,6 +2,12 @@
 
 Mỗi ngày lúc 08:00 giờ Việt Nam, làm việc trong `E:\AI_Tech_Blog`. Ngày của số báo tính theo `Asia/Ho_Chi_Minh`. Đọc schema và lệnh trong dự án trước khi chỉnh dữ liệu.
 
+## Tiêu chí biên tập bài kỹ thuật
+
+- Lấy tình huống từ thảo luận gần đây. Đối chiếu cơ chế và số liệu với tài liệu kỹ thuật tiếng Anh của nhóm phát triển, paper gốc, release notes hoặc ví dụ trong repository chính chủ. Tài liệu nền có thể cũ hơn cửa sổ tin. Khi gọi một kỹ thuật là xu hướng mới, dẫn thay đổi cụ thể, ngày và phiên bản.
+- Giữ thuật ngữ mà developer gặp trong code và log như RAG, retrieval, coding agent, tool call và eval. Giải thích ngay lần đầu bằng việc thuật ngữ đó làm trong ví dụ. Chọn chủ đề theo vấn đề thực tế như tìm đúng runbook, chọn tool hay kiểm tra bản sửa.
+- Với bài hướng dẫn code, thêm trường lab như hai bài số đầu. Nêu runtime, tên file, đầu vào, lệnh chạy, đầu ra mong đợi và cách đưa vào repo thật. Chạy ví dụ trước khi đăng, thử cả tình huống thất bại. Phân biệt số liệu từ paper, dữ liệu minh họa và kết quả đã đo trên repo. Ghi rõ bước nào cần tài khoản, model hoặc API key.
+
 1. Kiểm tra remote và nhánh mặc định. Làm việc từ phiên bản mới nhất của nhánh đó, trong checkout sạch để tránh đưa thay đổi riêng của người dùng vào bản tin. Nếu checkout đang dùng có thay đổi khác, dùng worktree riêng.
 2. Tìm thảo luận công khai trên Reddit, Hacker News và diễn đàn nghề nghiệp Việt Nam. Tìm trong 7 ngày tính tới ngày chạy, mở rộng tới 30 ngày nếu cần. Mở từng thảo luận gốc để đối chiếu ngày, ứng dụng cụ thể và bằng chứng mọi người quan tâm. Dẫn đúng liên kết bình luận khi bằng chứng nằm ở bình luận. Ghi số tương tác chỉ khi nhìn thấy và ghi thời điểm kiểm chứng.
 3. Chọn tối đa 10 cách dùng khác nhau. Với mỗi cách, viết bằng tiếng Việt phần tình huống công việc, 2–3 bước thử ngay và bằng chứng có thể kiểm tra. Phân biệt kết quả do tác giả kể với số liệu đã kiểm chứng. Nếu chỉ xác minh được vài mục, xuất bản số lượng đó. Nếu chưa xác minh được mục nào, giữ nguyên dữ liệu và báo kết quả ở cuộc trò chuyện.

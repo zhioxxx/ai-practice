@@ -3,16 +3,35 @@
   "date": "2026-12-01",
   "order": 1,
   "topic": "Phát triển phần mềm",
-  "title": "Tìm lỗi mà trợ lý lập trình cứ mắc lại",
-  "summary": "Dùng lịch sử những lần phải sửa hướng cho trợ lý để viết một chỉ dẫn có thể thử ngay ở phiên kế tiếp.",
-  "situation": "Khi bàn giao một tính năng, bản diff cho thấy mã cuối cùng. Những lần bạn phải nhắc trợ lý chọn đúng bộ kiểm thử lại nằm rải rác trong hội thoại.",
+  "title": "Coding agent lại bỏ sót test? Tìm đúng ghi chú review trước khi sửa code",
+  "summary": "Từ một lỗi lặp trong code review, tạo một kho ghi chú nhỏ theo module. Khi sửa code, lấy đúng ghi chú và yêu cầu agent chỉ ra test nào chứng minh bản sửa chạy đúng.",
+  "situation": "Giả sử webhook thanh toán nhận cùng một sự kiện hai lần. Agent sửa handler rồi chạy unit test chung. Đến lúc review, bạn lại phải nhắc chạy ca kiểm tra ghi sổ hai lần. Điều đáng giữ từ phiên cũ là liên hệ giữa file, lỗi và cách kiểm tra. Đây là chỗ áp dụng RAG (retrieval-augmented generation): code tìm thông tin liên quan, rồi đưa thông tin đó vào ngữ cảnh để mô hình soạn câu trả lời. Coding agent là phần có thể đọc file, chọn công cụ và chạy test theo kết quả từng bước.",
   "steps": [
-    "Chọn ba phiên gần nhất của cùng dự án. Yêu cầu trợ lý liệt kê mỗi lần bạn phải sửa hướng, kèm câu nhắc của bạn và hành động ngay trước đó.",
-    "Đọc lại từng đoạn trích. Nếu một sai sót xuất hiện nhiều lần, viết một chỉ dẫn cụ thể cho dự án, chẳng hạn nêu tên bộ kiểm thử cần chạy khi sửa phần thanh toán.",
-    "Mở phiên mới với một việc tương tự. Kiểm tra xem trợ lý có tự chọn đúng bộ kiểm thử trước khi bạn phải nhắc hay không."
+    "Mở lại một phiên mà reviewer đã phải sửa hướng. Từ diff và nhận xét, ghi lại đường dẫn thật, hành vi sai và test tái hiện được lỗi. Mỗi ghi chú nên đủ ngữ cảnh để người khác hiểu vì sao test đó cần chạy. Hai ghi chú trong ví dụ là dữ liệu minh họa.",
+    "Lưu đoạn dưới thành context.mjs và chạy bằng Node.js 22+. Script lấy đường dẫn file làm khóa tìm kiếm rồi in prompt kèm mã ghi chú. Dán kết quả vào coding agent đang mở tại repo của bạn. Thay đường dẫn và tên test minh họa bằng tên thật trước khi giao việc.",
+    "Thử lại với một file chưa có ghi chú, sau đó dùng một PR cũ làm bài kiểm tra độc lập. Ghi riêng hai kết quả: script có tìm được ghi chú mà reviewer mong đợi không, và agent có chạy đúng test không. Nếu bước đầu sai, sửa cách tìm trước khi chỉnh prompt."
   ],
-  "evidence": "Trong thảo luận về SessionGraph, jeffreygoesto kể đã cho trợ lý đọc các lần thử thất bại rồi bổ sung chỉ dẫn cho những lỗi hay lặp. Bình luận mô tả việc người dùng đã làm, chưa đo mức giảm lỗi sau đó.",
+  "evidence": "jeffreygoesto kể trên Hacker News rằng họ đã dùng lịch sử các lần thử thất bại để bổ sung chỉ dẫn cho agent. Cách lập chỉ mục theo file dưới đây là ví dụ của ban biên tập. Nó phù hợp khi tên file ổn định. Khi đổi tên file hoặc khi câu hỏi chỉ mô tả triệu chứng, cách tra cứu này có thể bỏ sót. Tài liệu Contextual Retrieval giải thích khi nào tìm theo từ khóa và tìm theo nghĩa có thể bổ sung cho nhau.",
   "sourceUrl": "https://news.ycombinator.com/item?id=50672011",
   "sourceDate": "2026-11-28",
-  "verifiedAt": "2026-12-01T22:08:00+07:00"
+  "verifiedAt": "2026-12-01T22:08:00+07:00",
+  "lab": {
+    "command": "node context.mjs src/payments/webhook.js",
+    "code": "const notes = [\n  { id: 'R17', file: 'src/payments/webhook.js',\n    note: 'Webhook có thể gửi lại cùng event ID. Kiểm tra chỉ có một bút toán.',\n    test: 'tests/payments/replay.test.js' },\n  { id: 'R23', file: 'src/catalog/price.js',\n    note: 'Giá hiển thị phải giữ hai chữ số sau dấu thập phân.',\n    test: 'tests/catalog/price.test.js' }\n];\n\nconst file = process.argv[2];\nconst matches = notes.filter(note => note.file === file);\nif (!matches.length) {\n  console.log('Chưa có ghi chú cho file này. Hãy kiểm tra diff và tìm test liên quan.');\n} else {\n  console.log('Đọc diff của', file, 'rồi đề xuất cách kiểm tra thay đổi.');\n  for (const { id, note, test } of matches) {\n    console.log('[' + id + ']', note, 'Test tham khảo:', test);\n  }\n  console.log('Đối chiếu ghi chú với code hiện tại. Nêu test đã chạy và kết quả.');\n}",
+    "expected": "Với file webhook, prompt phải chứa [R17] và replay.test.js. Chạy lại với src/unknown.js phải thấy “Chưa có ghi chú”. Script chỉ dựng prompt; bước sinh câu trả lời diễn ra khi bạn gửi prompt cho agent. Khi đưa vào quy trình review, có thể lấy danh sách file từ git diff --name-only rồi tra từng file.",
+    "sources": [
+      [
+        "Lewis et al. — Retrieval-Augmented Generation",
+        "https://arxiv.org/abs/2005.11401"
+      ],
+      [
+        "Anthropic — Introducing Contextual Retrieval",
+        "https://www.anthropic.com/research/contextual-retrieval"
+      ],
+      [
+        "Anthropic — Building effective agents",
+        "https://www.anthropic.com/research/building-effective-agents"
+      ]
+    ]
+  }
 }

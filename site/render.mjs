@@ -22,7 +22,9 @@ function metadata(article) {
 }
 
 function entry(base, article, searchable = false) {
-  const search = [article.title, article.topic, article.summary, article.situation, ...article.steps, article.evidence].join(' ');
+  const lab = article.lab;
+  const search = [article.title, article.topic, article.summary, article.situation, ...article.steps, article.evidence,
+    lab?.command, lab?.code, lab?.expected, ...(lab?.sources ?? []).map(([title]) => title)].join(' ');
   const attributes = searchable ? ` data-article data-search="${escape(search)}" data-date="${article.date}" data-topic="${escape(article.topic)}"` : '';
   return `<article class="entry"${attributes}>${metadata(article)}<div lang="vi"><h2><a href="${articlePath(base, article)}">${escape(article.title)}</a></h2>
 <p>${escape(article.summary)}</p></div></article>`;
@@ -59,6 +61,9 @@ function detail(article) {
 <p lang="vi" class="dek">${escape(article.summary)}</p></div>
 <div class="prose"><h2>At work</h2><p lang="vi">${escape(article.situation)}</p>
 <h2>Try it</h2><ol lang="vi">${article.steps.map(step => `<li>${escape(step)}</li>`).join('')}</ol>
+${article.lab ? `<h2>Code walkthrough</h2><pre><code>${escape(article.lab.code)}</code></pre>
+<h3>Run locally</h3><pre><code>${escape(article.lab.command)}</code></pre><p lang="vi">${escape(article.lab.expected)}</p>
+<h3>Technical references</h3><ul>${article.lab.sources.map(([title, url]) => `<li><a href="${escape(url)}">${escape(title)}</a></li>`).join('')}</ul>` : ''}
 <h2>In the discussion</h2><p lang="vi">${escape(article.evidence)}</p>
 <div class="source"><a href="${escape(article.sourceUrl)}">Original discussion on ${escape(source)}</a><time datetime="${article.sourceDate}">${displayDate(article.sourceDate)}</time></div>
 <a href="../../issues/${article.date}/">All articles in this issue</a></div></article>`);

@@ -29,6 +29,7 @@ h2 { font-size: clamp(1.45rem, 3vw, 2.2rem); margin: .45em 0 }
 .reader { margin: 3rem auto }
 .dek { font-size: 1.2rem }
 .prose h2 { margin-top: 1.35em }
+.prose pre { overflow-x: auto; padding: 1rem; background: #edf0e9; border-left: .2rem solid #29654a; font-size: .92rem }
 li { padding-left: .4em; margin-bottom: .65em }
 .source { border-top: 1px solid #c8cfc4; padding: 1rem 0 }
 form { display: flex; align-items: end; flex-wrap: wrap; gap: 1rem }

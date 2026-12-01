@@ -28,6 +28,14 @@ export async function loadArticles(directory) {
         a.steps.some(step => typeof step !== 'string' || !step.trim())) fail('steps');
     const url = URL.parse(a.sourceUrl);
     if (!url || !['http:', 'https:'].includes(url.protocol) || url.username || url.password) fail('sourceUrl');
+    if (a.lab !== undefined) {
+      for (const key of ['command', 'code', 'expected']) {
+        if (typeof a.lab?.[key] !== 'string' || !a.lab[key].trim()) fail('lab.' + key);
+      }
+      if (!Array.isArray(a.lab.sources) || !a.lab.sources.length || a.lab.sources.some(ref =>
+        !Array.isArray(ref) || ref.length !== 2 || typeof ref[0] !== 'string' || !ref[0].trim() ||
+        URL.parse(ref[1])?.protocol !== 'https:')) fail('lab.sources');
+    }
     articles.push(a);
   }
   if (!articles.length) throw new Error('No articles to publish');
@@ -43,6 +51,9 @@ export function newsletter(articles) {
     lines.push('', '### ' + a.title, '', a.summary, '', a.situation, '',
       ...a.steps.map((step, i) => `${i + 1}. ${step}`), '', a.evidence, '',
       `[Thảo luận gốc](<${a.sourceUrl}>) · ${a.sourceDate}`);
+    if (a.lab) lines.push('', '#### Thực hành', '', '```javascript', a.lab.code, '```', '',
+      '```sh', a.lab.command, '```', '', a.lab.expected, '', '#### Tài liệu tiếng Anh', '',
+      ...a.lab.sources.map(([title, url]) => `- [${title}](<${url}>)`));
   }
   return lines.join('\n') + '\n';
 }
