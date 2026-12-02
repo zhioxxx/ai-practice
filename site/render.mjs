@@ -1,3 +1,5 @@
+import lessons from './algorithms.json' with { type: 'json' };
+
 const entities = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
 const escape = value => String(value).replace(/[&<>"']/g, character => entities[character]);
 const dateFormat = new Intl.DateTimeFormat('en-GB', { dateStyle: 'long', timeZone: 'UTC' });
@@ -8,7 +10,8 @@ const repository = 'https://github.com/zhioxxx/ai-practice';
 
 function page(base, title, description, active, body, sections = [], archive = false) {
   const nav = (href, name) => `<a href="${href}"${active === name ? ' aria-current="page"' : ''}>${name}</a>`;
-  const index = `<nav aria-label="Library">${nav(base, 'Latest')}${nav(base + 'archive/', 'Archive')}</nav>
+  const library = nav(base, 'Latest') + nav(base + 'archive/', 'Archive') + nav(base + 'algorithms/', 'Algorithms');
+  const index = `<nav aria-label="Library">${library}</nav>
 <p class="side-title">On this page</p><nav aria-label="Page sections">${sections.map(([id, label]) => `<a href="#${id}">${escape(label)}</a>`).join('')}</nav>`;
   return `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
@@ -17,7 +20,7 @@ function page(base, title, description, active, body, sections = [], archive = f
 <link rel="stylesheet" href="${base}assets/style.css">${archive ? `<script defer src="${base}assets/archive.js"></script>` : ''}</head>
 <body><a class="skip" href="#main">Skip to content</a>
 <header><div class="bar wrap"><a class="brand" href="${base}"><i class="stamp" aria-hidden="true"></i> AI Practice</a>
-<nav aria-label="Primary">${nav(base, 'Latest')}${nav(base + 'archive/', 'Archive')}</nav><a class="repo" href="${repository}">GitHub ↗</a></div></header>
+<nav aria-label="Primary">${library}</nav><a class="repo" href="${repository}">GitHub ↗</a></div></header>
 <div class="shell"><aside><div class="desktop-index">${index}</div><details class="mobile-index"><summary>Contents</summary>${index}</details></aside>
 <main id="main">${body}</main></div><footer><div class="foot"><div><strong>AI Practice</strong><a href="${base}">Latest practices</a></div><div><strong>Library</strong><a href="${base}archive/">Browse the archive</a></div><div><strong>Resources</strong><a href="${repository}">GitHub repository ↗</a></div></div></footer></body></html>`;
 }
@@ -77,6 +80,25 @@ ${article.lab ? `<h2 id="code">Code walkthrough</h2><pre><code>${escape(article.
 
 export function renderSite(articles) {
   const pages = new Map([['index.html', home(articles)], ['archive/index.html', archivePage(articles)]]);
+  const levels = [['basic','Cơ bản'], ['intermediate','Trung cấp'], ['advanced','Nâng cao']];
+  const syllabus = levels.map(([id, level]) => `<section id="${id}"><h2>${level}</h2>${lessons.filter(l => l.level === level).map(l =>
+    `<article class="entry"><h3><a href="./${l.slug}/">${escape(l.title)}</a></h3><p>${escape(l.task)}. ${escape(l.problem)}</p></article>`).join('')}</section>`).join('');
+  pages.set('algorithms/index.html', page('../', 'Algorithms', 'Học thuật toán qua bài toán công việc và ví dụ JavaScript.', 'Algorithms',
+    `<h1>Algorithms</h1><div lang="vi"><p class="dek">Bắt đầu bằng việc đếm sự kiện trong log, rồi học cách quản lý nhóm, tìm theo tiền tố, chọn đường đi và tổng hợp dữ liệu thay đổi theo thời gian. Mỗi bài có mã chạy độc lập bằng Node.js và bài tập để tự kiểm tra.</p>${syllabus}</div>`, levels));
+  for (const [i, l] of lessons.entries()) {
+    const neighbor = (item, label) => item ? `<a href="../${item.slug}/"><small>${label}</small>${escape(item.title)}</a>` : '';
+    const sections = [['problem','Problem'], ['approach','How it works'], ['example','Code example'], ['practice','Exercises']];
+    pages.set(`algorithms/${l.slug}/index.html`, page('../../', l.title + ' · ' + l.task, l.problem, 'Algorithms',
+      `<article class="prose" lang="vi"><a href="../" lang="en">Algorithms</a><p class="meta">${l.level}</p><h1>${escape(l.title)}</h1><p class="dek">${escape(l.task)}</p>
+<h2 id="problem">Bài toán thực tế</h2><p>${escape(l.problem)}</p>
+<h2 id="approach">Cách giải</h2><p>${escape(l.idea)}</p><h3>Lần theo dữ liệu</h3><p>${escape(l.trace)}</p>
+<h2 id="example">Chạy thử</h2><p>Lưu mã vào <code>${l.slug}.mjs</code> rồi chạy <code>node ${l.slug}.mjs</code> với Node.js 22 trở lên.</p>
+<pre><code>${escape(l.code)}</code></pre><h3>Kết quả</h3><pre><code>${escape(l.output)}</code></pre>
+<h3>Chi phí và giới hạn</h3><p>${escape(l.cost)}</p><h2 id="practice">Bài tập</h2>
+<ol>${l.exercises.map(([q,a]) => `<li>${escape(q)}<details><summary>Lời giải</summary><p>${escape(a)}</p></details></li>`).join('')}</ol>
+<p>Tài liệu tiếng Anh · <a href="${escape(l.source)}">Princeton Algorithms — ${escape(l.title)}</a></p></article>
+<nav class="pager" aria-label="Lesson navigation">${neighbor(lessons[i-1], 'Previous lesson')}${neighbor(lessons[i+1], 'Next lesson')}</nav>`, sections));
+  }
   const issues = new Map();
   for (const [i, article] of articles.entries()) {
     pages.set(`articles/${article.id}/index.html`, detail(article, articles[i - 1], articles[i + 1]));

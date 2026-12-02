@@ -1,0 +1,137 @@
+[
+  {
+    "slug": "hash",
+    "title": "Hash table",
+    "level": "Cơ bản",
+    "task": "Đếm sự kiện duy nhất trong log",
+    "problem": "Một webhook có thể được gửi lại khi mạng chập chờn. Từ danh sách cặp (shop, eventId), hãy đếm số sự kiện riêng biệt của từng shop. Hai shop có thể dùng cùng một eventId.",
+    "idea": "Bảng băm dùng hàm hash để chọn vị trí tra cứu từ khóa. Hai khóa có thể rơi vào cùng vị trí; bảng vẫn phải so sánh khóa để phân biệt chúng. Trong ví dụ JavaScript, Map ánh xạ shop tới Set các ID đã gặp. Sau mỗi dòng, kích thước Set chính là số sự kiện riêng của shop đó.",
+    "trace": "Với A/17, A/17, B/17, A/42, tập của A lần lượt có kích thước 1, 1, 1, 2. Dòng của B cập nhật một tập khác. Nếu chỉ dùng một Set toàn cục, bạn sẽ vô tình bỏ mất sự kiện của B.",
+    "cost": "Với bảng băm thông thường và khóa có độ dài giới hạn, xử lý kỳ vọng O(n), bộ nhớ O(u) cho u cặp riêng biệt. Va chạm nhiều có thể làm tra cứu chậm đi. Khi xử lý thanh toán thật, dữ liệu trong RAM chỉ bảo vệ một tiến trình; cần khóa duy nhất (shop, eventId) trong kho dữ liệu và ghi kết quả trong cùng giao dịch.",
+    "code": "function uniqueEvents(rows) {\n  const events = new Map();\n  for (const [shop, id] of rows) {\n    if (!events.has(shop)) events.set(shop, new Set());\n    events.get(shop).add(id);\n  }\n  return Array.from(events, ([shop, ids]) => [shop, ids.size]);\n}\n\nconsole.log(JSON.stringify(uniqueEvents([\n  ['A', '17'], ['A', '17'], ['B', '17'], ['A', '42']\n])));",
+    "output": "[[\"A\",2],[\"B\",1]]",
+    "exercises": [
+      [
+        "Nếu input là A/1, B/1, B/1, kết quả là gì?",
+        "A và B mỗi bên có một sự kiện. Khóa cần phân biệt cả shop lẫn ID."
+      ],
+      [
+        "Mở rộng cho log vô hạn khi chỉ cần chống trùng trong 5 phút.",
+        "Lưu thời điểm hết hạn theo khóa và thu hồi các mục hết hạn. Xác định rõ cửa sổ dựa vào giờ nhận hay giờ sự kiện; một bản gửi lại sau cửa sổ có thể được đếm lại."
+      ],
+      [
+        "Đối soát hai file giao dịch rất lớn. File trái có [a,a,b], file phải có [a,c]. Những bản ghi nào bị lệch nếu số lần xuất hiện cũng quan trọng?",
+        "Đếm mỗi ID ở file trái với trọng số +1, ở file phải với −1. Ta được a:+1, b:+1, c:−1. Nếu bảng đếm vượt RAM, chia cả hai file theo cùng hàm hash của ID, rồi đối soát từng cặp phân vùng bằng ID đầy đủ."
+      ]
+    ],
+    "source": "https://algs4.cs.princeton.edu/34hash/"
+  },
+  {
+    "slug": "disjoint-set",
+    "title": "Disjoint Set (Union-Find)",
+    "level": "Trung cấp",
+    "task": "Theo dõi các cụm thiết bị đang kết nối",
+    "problem": "Mỗi lần kỹ thuật viên nối hai thiết bị, hệ thống cần trả lời chúng có thuộc cùng mạng hay không. Đường nối hai chiều và trong ca vận hành này chỉ có thao tác thêm dây.",
+    "idea": "Mỗi cây đại diện một nhóm. find lần theo cha tới gốc; hai thiết bị cùng gốc thì liên thông. union chỉ nối hai gốc khác nhau. Gắn cây nhỏ vào cây lớn để tránh cây quá cao; khi tìm, rút ngắn đường tới gốc để các lần sau đi ít bước hơn.",
+    "trace": "Với bốn thiết bị 0..3, nối 0–1 rồi 2–3 tạo hai nhóm. Nối 1–2 gộp cả hai nhóm dù 0 và 3 chưa từng được nối trực tiếp. Nối lại 0–3 không đổi số nhóm.",
+    "cost": "Khởi tạo O(n), bộ nhớ O(n). Khi kết hợp gộp theo kích thước và nén đường đi, một chuỗi thao tác tốn O(α(n)) bình quân khấu hao mỗi thao tác. DSU chỉ cho biết quan hệ liên thông; nếu phải tháo dây và hỏi ngay, cần xử lý việc thành phần có thể bị tách.",
+    "code": "const parent = [0, 1, 2, 3];\nconst size = [1, 1, 1, 1];\nfunction find(x) {\n  while (x !== parent[x]) {\n    parent[x] = parent[parent[x]];\n    x = parent[x];\n  }\n  return x;\n}\nfunction union(a, b) {\n  let x = find(a), y = find(b);\n  if (x === y) return false;\n  if (size[x] < size[y]) [x, y] = [y, x];\n  parent[y] = x;\n  size[x] += size[y];\n  return true;\n}\nunion(0, 1);\nunion(2, 3);\nconsole.log(find(0) === find(3));\nunion(1, 2);\nconsole.log(find(0) === find(3), union(0, 3));",
+    "output": "false\ntrue false",
+    "exercises": [
+      [
+        "Đếm số cụm sau các lệnh nối 0–1, 1–0, 2–3, 1–2.",
+        "Khởi đầu bằng 4. Giảm biến đếm khi union trả true. Dãy số cụm là 3, 3, 2, 1."
+      ],
+      [
+        "Chọn các đường cáp có tổng chi phí thấp nhất để nối tất cả văn phòng.",
+        "Sắp cạnh theo giá tăng dần. Chỉ lấy cạnh khi union thành công. Đây là Kruskal: cạnh rẻ nhất nối hai nhóm qua một lát cắt là lựa chọn an toàn. Nếu chưa chọn đủ n−1 cạnh thì dữ liệu không cho phép nối hết."
+      ],
+      [
+        "Mạng ban đầu là 0–1–2. Nhật ký ghi lần lượt: hỏi 0 và 2, tháo dây 1–2, hỏi lại. Khi có sẵn toàn bộ nhật ký chỉ gồm hỏi và tháo dây, làm sao tận dụng DSU?",
+        "Dựng DSU từ mạng ở cuối nhật ký, lúc này chỉ còn 0–1. Duyệt ngược: câu hỏi cuối trả false, thao tác tháo trở thành union(1,2), câu hỏi đầu trả true. Đảo thứ tự kết quả để trả về [true,false]."
+      ]
+    ],
+    "source": "https://algs4.cs.princeton.edu/15uf/"
+  },
+  {
+    "slug": "trie",
+    "title": "Trie",
+    "level": "Trung cấp",
+    "task": "Đếm gợi ý khi người dùng gõ tên sản phẩm",
+    "problem": "Thanh tìm kiếm cần hiện số mã hàng bắt đầu bằng chuỗi đã gõ. Quét toàn danh mục sau từng phím sẽ đọc lại nhiều tiền tố giống nhau.",
+    "idea": "Trong Trie, mỗi cạnh mang một ký tự; đường từ gốc tới nút tạo thành một tiền tố. Lưu tại nút số mã đi qua nó. Khi truy vấn, đi theo từng ký tự rồi đọc bộ đếm. Một cạnh bị thiếu cho kết quả 0 ngay lập tức.",
+    "trace": "Với cam, camera và cap, nút ca có đếm 3; nút cam có đếm 2. cam vừa là một mã hoàn chỉnh vừa là tiền tố của camera. Đếm tiền tố và kiểm tra một từ có tồn tại là hai câu hỏi khác nhau.",
+    "cost": "Với tập mã duy nhất và truy cập Map kỳ vọng hằng số, xây cây tốn O(S) thời gian và tối đa O(S) nút cho S ký tự. Truy vấn tốn O(p) với tiền tố dài p. Liệt kê mọi gợi ý còn tốn công duyệt cây con và xuất kết quả. Với danh mục hiếm đổi, một mảng đã sắp xếp cũng đáng cân nhắc.",
+    "code": "const node = () => ({ count: 0, children: new Map() });\nconst root = node();\nconst normalize = text => text.normalize('NFC').toLowerCase();\nfor (const word of new Set(['cam', 'camera', 'cap'].map(normalize))) {\n  let current = root;\n  current.count++;\n  for (const ch of word) {\n    if (!current.children.has(ch)) current.children.set(ch, node());\n    current = current.children.get(ch);\n    current.count++;\n  }\n}\nfunction countPrefix(prefix) {\n  let current = root;\n  for (const ch of normalize(prefix)) {\n    current = current.children.get(ch);\n    if (!current) return 0;\n  }\n  return current.count;\n}\nconsole.log(countPrefix('CAM'), countPrefix('cat'), countPrefix(''));",
+    "output": "2 0 3",
+    "exercises": [
+      [
+        "Làm sao biết ca và cam có phải hai mã thực sự trong danh mục?",
+        "Đặt cờ terminal tại nút cuối mỗi mã. Cả hai đường đều tồn tại, nhưng chỉ nút cam mang cờ."
+      ],
+      [
+        "Xóa camera khỏi danh mục mà vẫn giữ cam.",
+        "Kiểm tra cờ terminal trước. Xóa cờ, giảm bộ đếm dọc đường kể cả gốc, rồi cắt nhánh có đếm bằng 0. Nút cam còn đếm 1 và vẫn là một mã hoàn chỉnh."
+      ],
+      [
+        "Cho cam:3, camera:8, cap:5, trong đó số là lượt chọn. Trả hai gợi ý phổ biến nhất cho ca. Điều gì phải cập nhật nếu cam tăng lên 9?",
+        "Ban đầu kết quả là camera, cap; sau thay đổi là cam, camera. Với danh mục đọc nhiều, lưu hai mã dẫn đầu ở từng nút tiền tố. Khi điểm của cam tăng, cập nhật các nút trên đường gốc→c→a→m. Nếu cho phép giảm điểm, còn phải xét ứng viên từng nằm ngoài top hai."
+      ]
+    ],
+    "source": "https://algs4.cs.princeton.edu/52trie/"
+  },
+  {
+    "slug": "dijkstra",
+    "title": "Dijkstra",
+    "level": "Trung cấp",
+    "task": "Chọn tuyến giao hàng có tổng thời gian nhỏ nhất",
+    "problem": "Mỗi cạnh có hướng là một chặng đường, trọng số là số phút di chuyển cố định và không âm. Tài xế cần biết thời gian ngắn nhất từ kho đến từng điểm. Đường ít chặng nhất có thể mất nhiều thời gian hơn.",
+    "idea": "dist[v] là thời gian tốt nhất đã biết để đến v. Chọn đỉnh chưa chốt có dist nhỏ nhất rồi thử đi qua nó để cải thiện các đỉnh kề (relaxation). Vì mọi cạnh không âm, đi vòng qua một đỉnh chưa chốt không thể tạo đường ngắn hơn tới đỉnh vừa chọn.",
+    "trace": "Từ kho có đường tới A mất 7 phút và tới B mất 2 phút. Chốt B trước. B→A mất 1 phút nên sửa dist[A] từ 7 thành 3. Chốt A rồi đi A→C mất 2 phút. Tổng tới C là 5 phút. Điểm D không có đường tới nên giữ Infinity.",
+    "cost": "Bản dưới quét đỉnh để chọn giá trị nhỏ nhất: O(V² + E) thời gian, O(V) bộ nhớ phụ ngoài đồ thị. Cách này dễ kiểm tra với mạng nhỏ. Trên mạng thưa lớn, dùng min-heap và bỏ các bản ghi khoảng cách đã cũ. Cạnh âm phá vỡ lập luận chốt đỉnh; cân nhắc Bellman–Ford trong trường hợp đó.",
+    "code": "// 0 = kho, 1 = A, 2 = B, 3 = C, 4 = D\nconst graph = [[[1, 7], [2, 2]], [[3, 2]], [[1, 1]], [], []];\nfunction shortestTimes(graph, source) {\n  const dist = Array(graph.length).fill(Infinity);\n  const done = new Set();\n  dist[source] = 0;\n  for (;;) {\n    let best = -1;\n    for (let i = 0; i < graph.length; i++) {\n      if (!done.has(i) && dist[i] < Infinity &&\n          (best === -1 || dist[i] < dist[best])) best = i;\n    }\n    if (best === -1) break;\n    done.add(best);\n    for (const [next, minutes] of graph[best]) {\n      dist[next] = Math.min(dist[next], dist[best] + minutes);\n    }\n  }\n  return dist;\n}\nconsole.log(shortestTimes(graph, 0).join(', '));",
+    "output": "0, 3, 2, 5, Infinity",
+    "exercises": [
+      [
+        "Nếu thêm cạnh trực tiếp kho→C mất 4 phút thì kết quả nào thay đổi?",
+        "Chỉ dist[C] giảm từ 5 xuống 4. Việc có ít cạnh hơn không tự quyết định kết quả; tổng số phút quyết định."
+      ],
+      [
+        "Ứng dụng cần hiển thị từng điểm dừng trên bản đồ. Bổ sung dữ liệu gì?",
+        "Lưu prev[next] = best mỗi khi tìm thấy thời gian nhỏ hơn. Lần ngược từ C về kho rồi đảo danh sách. Với dữ liệu ban đầu, tuyến là kho→B→A→C. Kiểm tra Infinity trước khi dựng tuyến."
+      ],
+      [
+        "Đội giao hàng có hai kho tại 0 và 1. Tìm thời gian tới từng điểm từ kho gần nhất trong một lần chạy.",
+        "Khởi tạo dist bằng Infinity rồi gán dist[0] = dist[1] = 0 trước vòng lặp. Tương đương thêm một siêu nguồn có hai cạnh 0 phút tới hai kho. Với đồ thị mẫu, kết quả là [0,0,2,2,Infinity]."
+      ]
+    ],
+    "source": "https://algs4.cs.princeton.edu/44sp/"
+  },
+  {
+    "slug": "segment-tree",
+    "title": "Segment Tree",
+    "level": "Nâng cao",
+    "task": "Cập nhật doanh số từng giờ và hỏi tổng theo ca",
+    "problem": "Dashboard giữ doanh số theo từng giờ. Một giao dịch đến muộn có thể sửa số của giờ cũ trong khi người dùng liên tục hỏi tổng trên các ca khác nhau. Prefix sum trả lời nhanh nhưng việc sửa một giờ làm thay đổi mọi tổng tiền tố phía sau.",
+    "idea": "Lá chứa giá trị của từng giờ. Mỗi nút cha giữ tổng hai con. Để gán giá trị mới, sửa một lá và tính lại các tổ tiên. Để đọc đoạn nửa mở [l,r), chỉ cộng các nút phủ đúng đoạn. Số 0 là phần tử trung hòa nên có thể dùng cho lá đệm và đoạn rỗng.",
+    "trace": "Với [3,1,4,2], ca [1,4) lấy giờ 1 và khối [2,4), tổng bằng 1+(4+2)=7. Sửa giờ 2 từ 4 thành 9 làm khối [2,4) tăng thành 11; tổng ca mới bằng 12. Giờ 0 nằm ngoài cả hai truy vấn.",
+    "cost": "Dựng O(n), bộ nhớ O(n). Sửa một điểm và hỏi tổng một đoạn đều mất O(log n). Ví dụ nhận chỉ số nguyên 0 ≤ l ≤ r ≤ n. Nếu cần cộng cho cả một khoảng rồi hỏi tổng thường xuyên, có thể mở rộng bằng lazy propagation để trì hoãn cập nhật các nút con.",
+    "code": "const sales = [3, 1, 4, 2];\nlet base = 1;\nwhile (base < sales.length) base *= 2;\nconst tree = Array(base * 2).fill(0);\nsales.forEach((x, i) => { tree[base + i] = x; });\nfor (let i = base - 1; i > 0; i--) tree[i] = tree[2*i] + tree[2*i+1];\n\nfunction setHour(hour, value) {\n  let i = base + hour;\n  tree[i] = value;\n  while (i > 1) {\n    i = Math.floor(i / 2);\n    tree[i] = tree[2*i] + tree[2*i+1];\n  }\n}\nfunction sum(left, right) {\n  let total = 0, l = base + left, r = base + right;\n  while (l < r) {\n    if (l % 2) total += tree[l++];\n    if (r % 2) total += tree[--r];\n    l = Math.floor(l / 2);\n    r = Math.floor(r / 2);\n  }\n  return total;\n}\nconsole.log(sum(1, 4));\nsetHour(2, 9);\nconsole.log(sum(1, 4), sum(2, 2));",
+    "output": "7\n12 0",
+    "exercises": [
+      [
+        "Sau khi sửa giờ 2 thành 9, tổng [0,2) và [0,4) là bao nhiêu?",
+        "[0,2) vẫn bằng 4; [0,4) bằng 15. Biên phải không thuộc đoạn."
+      ],
+      [
+        "Thay doanh số bằng nhiệt độ và hỏi nhiệt độ lớn nhất trong ca, kể cả khi mọi số đều âm.",
+        "Thay phép cộng bằng Math.max ở cả bước dựng, cập nhật và truy vấn. Dùng -Infinity cho lá đệm và kết quả ban đầu. Với [-7,-3,-9], max trên [0,3) là -3."
+      ],
+      [
+        "Trên dữ liệu ban đầu [3,1,4,2], kế toán cộng 2 cho từng giờ trong [1,4). Hỏi tổng [2,4). Thiết kế cập nhật theo đoạn để tránh sửa từng lá.",
+        "Kết quả là 10 vì hai giờ sau cùng thành 6 và 4. Với nút được phủ trọn, tăng sum thêm 2 × độ dài đoạn và tăng lazy thêm 2. Khi cần đi xuống một phần đoạn, đẩy lazy cho hai con rồi xóa nhãn của cha. Sau khi cập nhật con, tính lại tổng cha. Cả cập nhật đoạn và truy vấn tổng đều tốn O(log n)."
+      ]
+    ],
+    "source": "https://algs4.cs.princeton.edu/code/edu/princeton/cs/algs4/SegmentTree.java.html"
+  }
+]

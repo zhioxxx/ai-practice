@@ -72,6 +72,7 @@ footer { background: #303847; color: white }
 .foot { display: grid; grid-template-columns: repeat(3,1fr); gap: 1rem; padding: 2rem 7vw 2.5rem }
 .foot a { display: block; margin-top: .5rem; color: #e4e5ef }
 @media (max-width: 45rem) {
+  .bar .repo { display: none }
   .bar { padding: 0 1rem; gap: 1rem }
   .brand { font-size: 1.15rem }
   .bar nav { gap: .65rem }
